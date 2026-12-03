@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>글쓰기 | Mori Song</title>
+<style>
+:root{--bg:#f6efe1;--fg:#2b231b;--mute:#6b5d4d;--card:#fbf7ee;--line:#d8cbb2;--accent:#8a3b1f;--hero1:#e4d6b8;--hero2:#ecdfc4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--fg:#f0ebe3;--mute:#a79d90;--card:#211e1b;--line:#38332d;--accent:#d9a766;--hero1:#2a231b;--hero2:#4a3a27;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171513;--fg:#f0ebe3;--mute:#a79d90;--card:#211e1b;--line:#38332d;--accent:#d9a766;--hero1:#2a231b;--hero2:#4a3a27;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Serif KR","Malgun Gothic",serif;line-height:1.75}h1,h2{color:var(--accent);line-height:1.25}.hint{color:var(--mute);font-size:.95rem}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="./journal.css"><script src="./journal.js" defer></script>
+</head><body><main class="editor">
+<a href="./#words">← 홈페이지의 글로 돌아가기</a>
+<h1>모리의 글쓰기</h1>
+<p class="hint">작성 중인 글은 지금 쓰는 브라우저에만 남아요. 공개는 GitHub에 저장할 때 이루어집니다.</p>
+<form id="post-editor">
+<label for="post-title">제목</label><input id="post-title" maxlength="100" required placeholder="글의 제목">
+<label for="post-body">본문</label><textarea id="post-body" maxlength="30000" required placeholder="오늘 남기고 싶은 이야기를 적어 보세요."></textarea>
+<div class="journal-actions"><button id="prepare-post" class="journal-button" type="submit">게시 준비</button><button id="new-draft" class="journal-button" type="button">새 초안</button></div>
+</form>
+<p id="editor-status" role="status" aria-live="polite"></p>
+<div class="editor-output" id="publish-area" hidden>
+<h2>GitHub에서 공개하기</h2>
+<ol><li>아래 내용을 복사하고 GitHub 편집 페이지를 엽니다.</li><li><strong>posts.json</strong>의 기존 내용을 전부 선택한 뒤 복사한 내용으로 바꿉니다. 다른 탭에서 새 글을 올렸다면 이 화면을 새로고침하고 다시 준비하세요.</li><li>GitHub에서 <strong>Commit changes</strong>를 눌러 main에 저장합니다. 몇 분 뒤 홈페이지의 ‘모리의 글’에서 확인해 주세요.</li></ol>
+<label for="publish-data">기존 글과 새 글이 모두 들어 있는 게시용 내용</label><textarea id="publish-data" rows="5" readonly></textarea>
+<div class="journal-actions"><button id="copy-posts" class="journal-button" type="button">게시 내용 복사</button><a class="journal-button" href="https://github.com/Morisong-cmsong/morisong/edit/main/posts.json" target="_blank" rel="noopener noreferrer">GitHub 편집 열기 ↗</a></div>
+</div>
+<h2>미리보기</h2>
+<article class="editor-preview"><h3 id="preview-title"></h3><time id="preview-date"></time><p id="preview-body" class="journal-body"></p></article>
+</main></body></html>

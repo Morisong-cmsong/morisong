@@ -1,0 +1,19 @@
+.journal {margin:2.5rem 0 0;border-top:1px solid var(--line);padding-top:1.5rem}
+.journal-head,.journal-actions {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
+.journal-head h3{margin:0}.journal .hint{margin:.55rem 0 1rem}
+.journal a,.editor a{color:var(--accent)} .journal details,.editor-preview{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:.8rem 1rem;margin:.7rem 0}
+.journal summary{cursor:pointer;overflow-wrap:anywhere}.journal summary time{color:var(--mute);font-size:.86rem;margin-inline-start:.6rem;white-space:nowrap}
+.journal-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.editor {max-width:740px;margin:auto;padding:1.25rem clamp(1rem,4vw,2.3rem) 3rem}
+.editor input,.editor textarea{border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);width:100%;padding:.65rem .85rem;font:inherit}
+.editor textarea{min-height:14rem;resize:vertical}
+.editor label{display:block;margin-top:1.2rem;font-weight:600}
+.editor p{overflow-wrap:anywhere}
+.journal-button{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--accent);border-radius:9px;padding:.35rem .8rem;background:var(--card);color:var(--accent);font:inherit;text-decoration:none;cursor:pointer}
+.journal-button:disabled{opacity:.6;cursor:not-allowed}
+.journal-actions {justify-content:flex-start;margin-top:1.1rem}
+.editor-output {border:1px solid var(--line);border-radius:14px;padding:1rem;margin-top:1.25rem}
+.editor-output textarea{min-height:7rem}
+.editor time{color:var(--mute)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:480px){.journal summary time{display:block;margin-inline-start:1.1rem}}

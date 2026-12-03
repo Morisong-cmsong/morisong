@@ -97,6 +97,8 @@ body:not(.mv) #muyong{display:none}
 .lr button{font:inherit;padding:8px 20px;border-radius:999px;border:0;background:var(--accent);color:var(--bg);cursor:pointer}
 .vid[hidden]{display:none}
 </style>
+<link rel="stylesheet" href="./journal.css">
+<script src="./journal.js" defer></script>
 </head>
 <body>
 <header>
@@ -153,6 +155,11 @@ body:not(.mv) #muyong{display:none}
   <h2>글</h2>
   <a class="bq" href="#quotes"><blockquote>세상살이 곤란 없기를 바라지 말라. 세상살이 근심과 곤란이 없으면 업신여기는 마음과 사치하는 마음이 생기기 쉬우니, 그래서 성인께서 말씀하시길 “근심과 곤란으로서 세상을 살아가라.” 하셨느니라.</blockquote><span class="go">좋은 글귀 목록 보기 →</span></a>
   <div class="end"><a class="bq" href="#muyong"><p class="big" style="font-size:clamp(1.8rem,7vw,3rem)">무용지용 무용지대용</p><span class="go" style="margin:12px 0 0">글귀 풀이 보기 →</span></a></div>
+  <div class="journal" aria-labelledby="journal-heading">
+    <div class="journal-head"><h3 id="journal-heading">모리의 글</h3><a class="journal-button" href="./write.html">✎ 글쓰기</a></div>
+    <p class="hint">직접 쓰고 남기는 이야기.</p>
+    <div id="journal-list" aria-live="polite"><p>아직 공개된 글이 없어요.</p></div>
+  </div>
 </section>
 
 <section id="quotes">
