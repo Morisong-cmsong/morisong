@@ -48,3 +48,15 @@ export async function readPublished() {
     if (page.length < pageSize) return posts;
   }
 }
+
+export async function readManagePage(access, offset=0, limit=20) {
+  const rows = await request('/rest/v1/journal_posts?select=id,title,body,published_at&order=published_at.desc,id.desc&limit='+limit+'&offset='+offset,{access});
+  if (!Array.isArray(rows)) throw new Error('Invalid list');
+  return rows;
+}
+
+export async function removePublished(access,id) {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw new Error('Invalid post');
+  const removed=await request('/rest/v1/journal_posts?select=id&id=eq.'+encodeURIComponent(id),{method:'DELETE',access,prefer:'return=representation'});
+  if (!Array.isArray(removed) || removed.length!==1 || removed[0].id!==id) throw new Error('Post not removed');
+}

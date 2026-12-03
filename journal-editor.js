@@ -1,10 +1,14 @@
-import {configured,seoulDate,signIn,publish} from './journal-store.js';
+import {configured,seoulDate,signIn,publish,readManagePage,removePublished} from './journal-store.js';
 
 const $=id=>document.getElementById(id);
 const login=$('journal-login'), sessionBar=$('journal-session'), loginStatus=$('login-status');
 const editor=$('post-editor'), status=$('editor-status');
 const title=$('post-title'), body=$('post-body'), button=$('publish-post'), reset=$('new-draft');
 const key='morisong-journal-draft-v1';
+const manage=$('journal-manage'), manageList=$('manage-list'), manageStatus=$('manage-status');
+const refresh=$('manage-refresh');
+const pageSize=20;
+let page=0, listEpoch=0, listBusy=false;
 let session=null, expiryTimer, pending=false, id;
 const showSession=(next)=>{
   session=next;clearTimeout(expiryTimer);
@@ -12,6 +16,9 @@ const showSession=(next)=>{
   sessionBar.hidden=!session;
   button.disabled=!session || pending;
   $('journal-password').value='';
+  manage.hidden=!session;
+  if (session) void managePage(0);
+  else {listEpoch++;listBusy=false;refresh.disabled=false;manageList.replaceChildren();manageStatus.textContent='';}
   if (session) expiryTimer=setTimeout(()=>{
     showSession(null);loginStatus.textContent='로그인이 만료됐어요. 초안은 그대로예요.';
   },Math.max(1,session.expires-Date.now()));
@@ -71,6 +78,7 @@ editor.addEventListener('submit',async event=>{
     try {localStorage.removeItem(key);} catch {}
     status.replaceChildren('게시했어요. ');
     const link=document.createElement('a');link.href='./#journal-heading';link.textContent='모리의 글에서 확인하기';status.append(link);
+    if(session) void managePage(0);
   } catch (error) {
     if(error.status===401) showSession(null);
     status.textContent=error.status===401?'로그인이 만료됐어요. 다시 로그인해 주세요.':
@@ -83,3 +91,58 @@ reset.addEventListener('click',()=>{
   try {localStorage.removeItem(key);} catch {}
   status.textContent='새 초안을 시작할 수 있어요.';title.focus();
 });
+
+refresh.addEventListener('click',()=>{if(!listBusy)void managePage(page);});
+async function managePage(number, success='') {
+  const active=session;
+  if (!active) return;
+  const run=++listEpoch;
+  listBusy=true;refresh.disabled=true;
+  manageStatus.textContent=success || '게시한 글을 불러오는 중이에요…';
+  manageList.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+  try {
+    const rows=await readManagePage(active.access,number*pageSize,pageSize+1);
+    if(run!==listEpoch || session!==active) return;
+    if (!rows.length && number>0) {void managePage(number-1,success);return;}
+    page=number;
+    const blocks=rows.slice(0,pageSize).map(post=>{
+      const item=document.createElement('article');item.className='editor-preview';
+      const title=document.createElement('h3');title.textContent=post.title;
+      const date=document.createElement('time');date.dateTime=post.published_at;
+      date.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(post.published_at));
+      const summary=document.createElement('p');summary.className='journal-body';
+      const excerpt=Array.from(post.body.trim());summary.textContent=excerpt.slice(0,120).join('')+(excerpt.length>120?'…':'');
+      const del=document.createElement('button');del.type='button';del.className='journal-button';del.textContent='삭제';
+      del.setAttribute('aria-label','삭제: '+post.title);
+      del.addEventListener('click',async ()=>{
+        if(listBusy || session!==active || !window.confirm('‘'+post.title+'’ 글을 삭제할까요? 홈페이지에서도 내려가며 되돌릴 수 없어요.'))return;
+        listBusy=true;refresh.disabled=true;manageList.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+        manageStatus.textContent='글을 삭제하고 있어요…';
+        try {
+          await removePublished(active.access,post.id);
+          if(session===active){item.remove();void managePage(page,'글을 삭제했어요.');}
+        } catch(error) {
+          if(session!==active)return;
+          if(error.status===401){showSession(null);loginStatus.textContent='로그인이 만료됐어요. 다시 로그인해 주세요.';return;}
+          manageStatus.textContent='삭제를 확인하지 못했어요. 목록을 새로고침한 뒤 다시 시도해 주세요.';
+          listBusy=false;refresh.disabled=false;manageList.querySelectorAll('button').forEach(b=>{b.disabled=false;});
+        }
+      });
+      item.append(title,date,summary,del);return item;
+    });
+    const pager=document.createElement('div');pager.className='journal-actions';
+    for(const [available,target,label] of [[number>0,number-1,'이전'],[rows.length>pageSize,number+1,'다음']]){
+      if(!available)continue;
+      const control=document.createElement('button');control.type='button';control.className='journal-button';control.textContent=label;
+      control.addEventListener('click',()=>{if(!listBusy)void managePage(target);});pager.append(control);
+    }
+    manageList.replaceChildren(...blocks,pager);
+    manageStatus.textContent=success || (blocks.length?'': '아직 게시한 글이 없어요.');
+  } catch(error) {
+    if(run!==listEpoch || session!==active)return;
+    if(error.status===401){showSession(null);loginStatus.textContent='로그인이 만료됐어요. 다시 로그인해 주세요.';return;}
+    manageStatus.textContent=success ? success+' 목록을 불러오지 못했어요.' : '게시한 글 목록을 불러오지 못했어요.';
+  } finally {
+    if(run===listEpoch && session===active){listBusy=false;refresh.disabled=false;manageList.querySelectorAll('button').forEach(b=>{b.disabled=false;});}
+  }
+}

@@ -16,7 +16,7 @@
 <label for="journal-password">비밀번호</label><input id="journal-password" type="password" autocomplete="current-password" required>
 <div class="journal-actions"><button class="journal-button" type="submit">관리자 로그인</button></div>
 </form>
-<div class="journal-actions" id="journal-session" hidden><span>로그인되어 있어요.</span><button class="journal-button" id="journal-logout" type="button">로그아웃</button></div>
+<div class="journal-actions" id="journal-session" hidden><a href="#journal-manage">게시한 글 관리</a><button class="journal-button" id="journal-logout" type="button">로그아웃</button></div>
 <p id="login-status" role="status"></p>
 <form id="post-editor">
 <label for="post-title">제목</label><input id="post-title" maxlength="100" required placeholder="글의 제목">
@@ -26,4 +26,11 @@
 <p id="editor-status" role="status" aria-live="polite"></p>
 <h2>미리보기</h2>
 <article class="editor-preview"><h3 id="preview-title"></h3><time id="preview-date"></time><p id="preview-body" class="journal-body"></p></article>
+<section id="journal-manage" class="journal" aria-labelledby="manage-title" hidden>
+<h2 id="manage-title">게시한 글 관리</h2>
+<p class="hint">삭제한 글은 홈페이지에서 내려가며 이 화면에서 복구할 수 없어요.</p>
+<button id="manage-refresh" class="journal-button" type="button">목록 새로고침</button>
+<p id="manage-status" role="status" aria-live="polite"></p>
+<div id="manage-list"></div>
+</section>
 </main></body></html>
