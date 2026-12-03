@@ -1,6 +1,7 @@
-import {configured,seoulDate,signIn,publish,readManagePage,removePublished} from './journal-store.js';
+import {configured,seoulDate,signIn,publish,readManagePage,removePublished} from './journal-store.js?v=20261203-login2';
 
 const $=id=>document.getElementById(id);
+const signin=$('journal-signin'), workspace=$('journal-workspace');
 const login=$('journal-login'), sessionBar=$('journal-session'), loginStatus=$('login-status');
 const editor=$('post-editor'), status=$('editor-status');
 const title=$('post-title'), body=$('post-body'), button=$('publish-post'), reset=$('new-draft');
@@ -12,7 +13,11 @@ let page=0, listEpoch=0, listBusy=false;
 let session=null, expiryTimer, pending=false, id;
 const showSession=(next)=>{
   session=next;clearTimeout(expiryTimer);
-  login.hidden=!!session || !configured;
+  signin.hidden=!!session;
+  workspace.hidden=!session;
+  $('journal-email').disabled=!configured;
+  $('journal-password').disabled=!configured;
+  login.querySelector('button').disabled=!configured;
   sessionBar.hidden=!session;
   button.disabled=!session || pending;
   $('journal-password').value='';
@@ -28,7 +33,9 @@ const showPreview=()=>{
   $('preview-body').textContent=body.value.trim() || '본문을 쓰면 여기에 나타납니다.';
   $('preview-date').dateTime=$('preview-date').textContent=seoulDate();
 };
-const newId=()=>crypto.randomUUID();
+const newId=()=>crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),(b,i)=>
+  (i===4||i===6||i===8||i===10?'-':'')+(i===6?(b&15)|64:i===8?(b&63)|128:b).toString(16).padStart(2,'0')
+).join('');
 try {
   const saved=JSON.parse(localStorage.getItem(key)||'{}');
   if (typeof saved?.title==='string') title.value=saved.title;
@@ -43,7 +50,7 @@ const saveDraft=()=>{
   } catch {return false;}
 };
 showPreview();showSession(null);
-if (!configured) loginStatus.textContent='게시 연결을 준비 중이에요. 초안은 작성할 수 있어요.';
+loginStatus.textContent=configured?'':'로그인에 필요한 설정을 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
 editor.addEventListener('input',()=>{
   id=newId();showPreview();
   status.textContent=saveDraft()?'이 브라우저에 초안을 저장했어요.':'초안을 저장하지 못했어요. 새로고침하기 전에 내용을 복사해 주세요.';

@@ -1,4 +1,4 @@
-import {base, publishableKey} from './journal-config.js';
+import {base, publishableKey} from './journal-config.js?v=20261203-login2';
 
 export const configured = /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base) &&
   /^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey);
